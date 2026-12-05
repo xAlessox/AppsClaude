@@ -1,0 +1,58 @@
+# 📋 Lista de materiales
+
+Lista de lo que hay que comprar para la obra. Tocas un material cuando lo
+compras y queda marcado, con la fecha. La marca **no se borra al recargar**.
+
+Link: https://xalessox.github.io/AppsClaude/app-materiales/
+
+## Cómo usarla
+
+- **Marcar:** toca cualquier parte de la fila. Tócala otra vez para desmarcar.
+- **Ver solo lo que falta:** botones *Todo / Falta / Comprado*.
+- **No se compra:** al final están los materiales descartados. Si cambias de
+  idea, el botón *Sí comprar* los pasa a la lista.
+- **Agregar un material:** al final, para lo que aparezca sobre la marcha.
+- **Enviar mi avance:** arma un enlace con todo lo marcado, para abrirlo en
+  otro teléfono o mandarlo por WhatsApp.
+
+En el celular conviene agregarla a la pantalla de inicio (Compartir → "Añadir a
+pantalla de inicio").
+
+## Dónde se guarda el avance
+
+En el navegador, con `localStorage`: una libreta pequeña que cada navegador le
+da a cada página y que sigue ahí aunque recargues o cierres. Tres cosas a tener
+en cuenta:
+
+- Es **por teléfono y por navegador**. Lo marcado en Chrome de un teléfono no
+  aparece solo en otro; para eso sirve *Enviar mi avance*.
+- Se pierde si borras los datos del navegador, y **no se guarda en modo
+  privado** (la app avisa cuando pasa).
+- En iPhone, Safari vacía esa libreta cuando pasan siete días de uso de Safari
+  sin abrir la página. Agregada a la pantalla de inicio, la app lleva su propia
+  cuenta de días y solo cuenta los días en que se usa.
+
+No hay servidor ni cuenta: nada de lo que marcas sale del teléfono, salvo el
+enlace que tú decidas enviar.
+
+## Cómo cambiar la lista
+
+Todo está en `index.html`, cerca del inicio del `<script>`:
+
+- `MATERIALES`: lo que se compra. Cada renglón tiene `c` (cantidad), `u`
+  (unidad), `n` (nombre), `nota` y `conf` (lo que falta confirmar, sale en rojo).
+- `NO_SE_COMPRA`: lo descartado.
+
+Se pueden cambiar cantidades, nombres y notas con libertad. **El `id` no se
+cambia**: es con lo que el navegador recuerda qué está marcado. Si cambias un
+`id`, ese material aparece otra vez como no comprado.
+
+## De dónde sale la lista
+
+De la hoja `Materiales.xlsx` (comparativo Don Cande / Losetas, columna "Tipo
+FINAL"). La regla: lo que quedó como *Pendiente* no se compra; todo lo demás sí.
+Donde las dos listas no coincidían se tomó la cantidad de Losetas, con los
+ajustes de la columna "Comentario FINAL".
+
+La tipografía de los títulos (Barlow Condensed, licencia SIL OFL 1.1) va
+incrustada dentro del mismo archivo para que la app no dependa de internet.
