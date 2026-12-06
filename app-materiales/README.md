@@ -9,8 +9,6 @@ Link: https://xalessox.github.io/AppsClaude/app-materiales/
 
 - **Marcar:** toca cualquier parte de la fila. Tócala otra vez para desmarcar.
 - **Ver solo lo que falta:** botones *Todo / Falta / Comprado*.
-- **No se compra:** al final están los materiales descartados. Si cambias de
-  idea, el botón *Sí comprar* los pasa a la lista.
 - **Agregar un material:** al final, para lo que aparezca sobre la marcha.
 - **Enviar mi avance:** arma un enlace con todo lo marcado, para abrirlo en
   otro teléfono o mandarlo por WhatsApp.
@@ -82,5 +80,5 @@ FINAL"). La regla: lo que quedó como *Pendiente* no se compra; todo lo demás s
 Donde las dos listas no coincidían se tomó la cantidad de Losetas, con los
 ajustes de la columna "Comentario FINAL".
 
-La tipografía de los títulos (Barlow Condensed, licencia SIL OFL 1.1) va
+La tipografía (Nunito, licencia SIL OFL 1.1) va
 incrustada dentro del mismo archivo para que la app no dependa de internet.
