@@ -61,6 +61,14 @@ vieron en `PRECIOS_FECHA`. Son precios de lista publicados en línea por Freund,
 Vidrí, EPA, Didelco, Almacenes Bou y Walmart; cambian seguido, así que conviene
 confirmarlos antes de ir.
 
+Cada opción lleva una etiqueta según el campo `v`:
+
+- **Confirmado** (`v: 1`): el precio se leyó ese día en la página de la tienda.
+- **Sin confirmar** (`v: 0`): la página no se pudo abrir (pasa siempre con Vidrí
+  y EPA) y el precio viene de lo que muestra el buscador, que puede estar viejo.
+
+Las opciones sin enlace van al final, aunque sean más baratas.
+
 ## Cómo cambiar la lista
 
 Todo está en `index.html`, cerca del inicio del `<script>`:
