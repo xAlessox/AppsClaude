@@ -118,10 +118,26 @@
   }
   .fila + .fila{border-top:1px solid var(--regla)}
   .fila-toque{
-    display:grid;grid-template-columns:44px 1fr 32px;gap:13px;align-items:start;
-    padding:13px 14px;cursor:pointer;
+    display:grid;grid-template-columns:44px 1fr 40px;gap:13px;align-items:start;
+    padding:13px 14px;
   }
-  .fila-toque:active{background:rgba(247,200,0,.16)}
+  .fila-toque{cursor:default}
+  .txt{min-width:0}
+  .txt > span{display:block}
+  .fila-abre{appearance:none;border:0;background:none;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .fila-abre:active{background:rgba(247,200,0,.16)}
+  .desde{font-size:13.5px;line-height:1.4;margin-top:5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  .fila.hecha .desde{opacity:.45}
+  .fila-caja{display:grid;place-items:center;width:40px;height:40px;margin-top:-5px;cursor:pointer}
+  .compra{padding:0 14px 14px 71px}
+  .compra ol{list-style:none;margin:0;padding:10px 0 0;display:grid;gap:11px;border-top:1px dashed var(--regla)}
+  .compra li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;font-size:15px}
+  .compra a{font-weight:600;color:var(--tinta);text-underline-offset:3px;white-space:nowrap}
+  .compra .sin-link{color:var(--gris);white-space:nowrap}
+  .compra .precio{font:600 19px/1.1 var(--cond);font-variant-numeric:tabular-nums;text-align:right}
+  .compra .extra{grid-column:1 / -1;font-size:13px;line-height:1.4;color:var(--gris)}
+  .compra-pie{font-size:12.5px;line-height:1.4;color:var(--gris);margin:12px 0 0}
+  @media (max-width:379px){ .compra{padding-left:14px} }
   .cant{text-align:right;font:600 29px/1 var(--cond)}
   .cant small{display:block;margin-top:3px;font:400 12.5px/1.15 var(--sans);color:var(--gris);overflow-wrap:anywhere}
   .cant.solo-texto small{margin-top:6px;font-size:13px}
@@ -134,7 +150,7 @@
   .fila.hecha .nombre{text-decoration:line-through;text-decoration-thickness:1.5px}
 
   .fila input[type="checkbox"]{
-    appearance:none;-webkit-appearance:none;margin:-2px 0 0;width:32px;height:32px;cursor:pointer;
+    appearance:none;-webkit-appearance:none;margin:0;width:32px;height:32px;cursor:pointer;
     border:2px solid var(--tinta);border-radius:3px;background:var(--papel) center/22px no-repeat;
   }
   .fila input[type="checkbox"]:checked{
@@ -377,6 +393,423 @@ const NO_SE_COMPRA = [
 ];
 
 /* =====================================================================
+   DÓNDE COMPRAR. Hasta 3 opciones por material, de la más barata a la más cara.
+   t: tienda   p: precio   u: enlace   n: nota
+   e: cómo mostrar el precio cuando no es por unidad   tot: total para la cantidad pedida
+   Son precios de lista vistos en línea; cambian, así que la fecha va abajo.
+   ===================================================================== */
+const PRECIOS_FECHA = '6 dic 2026';
+const UNIDAD_PRECIO = {electrodos: 'la libra', cemento: 'la bolsa', arena: 'el saco', grava: 'el saco',
+  pintura: 'el galón', pega: 'el bote', solvente: 'la botella'};
+const PRECIOS = {
+ "tubos": [
+  {
+   "t": "EPA",
+   "p": 32.5,
+   "u": "https://sv.epaenlinea.com/tuberia/estructural.html"
+  },
+  {
+   "t": "Freund",
+   "p": 33.5,
+   "u": "https://www.freundferreteria.com/Productos/Detalle/de4d37c7-f032-4a7e-b882-14efb215533b?producto=tubo+estructural+rectangular+4x2+plg+chapa+16+(1.50+mm)+6+m"
+  },
+  {
+   "t": "Vidrí",
+   "p": 36.25,
+   "u": "https://www.vidri.com.sv/producto/112100/Tubo-estructural-rectangular-2x4-pulgadas.html",
+   "n": "Vi dos precios en el buscador ($29.95 y $36.25): confirma"
+  }
+ ],
+ "polines": [
+  {
+   "t": "EPA",
+   "p": 19.9,
+   "u": "https://sv.epaenlinea.com/polin-c-4x2-c16-1-5mm-negro-6m.html"
+  },
+  {
+   "t": "Freund",
+   "p": 19.9,
+   "u": "https://www.freundferreteria.com/Productos/Detalle/3a2ea64b-654c-4547-8615-046a6734b4bb?producto=pol%C3%ADn+c+4x2+plg+x+6+m+chapa+16+(1.50+mm)"
+  },
+  {
+   "t": "Didelco",
+   "p": 21.9,
+   "u": "https://didelcoenlinea.com/product/polin-c-4x2-pulg-x-6-mts-1-50-mm/"
+  }
+ ],
+ "canuela": [
+  {
+   "t": "Vidrí",
+   "p": 14.75,
+   "u": "https://www.vidri.com.sv/producto/130387/tubo-estructural-rectangular-de-2x1-5008-mm-x-2540-mm-chapa-16-1508-mm.html",
+   "n": "Tubo estructural 2×1, chapa 16, 6 m"
+  },
+  {
+   "t": "Almacenes Bou",
+   "p": 15.14,
+   "u": "https://www.almacenesbousa.com/shop/product/t136-66-tubo-estruct-rectang-galv-2x1-ch16-1-35-3076",
+   "n": "Galvanizado, 1.35 mm"
+  },
+  {
+   "t": "Freund",
+   "p": 16.85,
+   "u": "https://www.freundferreteria.com/producto/tubo-estructural-rectangular-chapa-16-1-50-mm-50-8-mm-x-25-4-mm-2-in-x-1-in-6-m/10971511",
+   "n": "Tubo estructural 2×1, chapa 16, 6 m"
+  }
+ ],
+ "electrodos": [
+  {
+   "t": "Freund",
+   "p": 0.62,
+   "u": "https://www.freundferreteria.com/Productos/Detalle/ffb4c652-e422-4feb-bd3d-eb9a06ab325a",
+   "n": "TJWeld 6013 de 3/32, por libra"
+  },
+  {
+   "t": "Almacenes Bou",
+   "p": 0.75,
+   "u": "https://www.almacenesbousa.com/shop/product/e013-04-electrodo-hierro-dulce-eca-6013-3-32-lb-8169",
+   "n": "ECA 6013 de 3/32, por libra. Precio de outlet"
+  },
+  {
+   "t": "Didelco",
+   "p": 0.91,
+   "u": "https://didelcoenlinea.com/product-category/construccion/electrodos/",
+   "n": "Master Weld 6013 de 3/32, por libra"
+  }
+ ],
+ "laminas": [
+  {
+   "t": "Didelco",
+   "p": 7.96,
+   "u": "https://didelcoenlinea.com/product/lamina-galvanizada-lisa-milimetrica-28-x-3-yd/",
+   "n": "«Milimétrica» #28: es la más delgada"
+  },
+  {
+   "t": "Freund",
+   "p": 11.9,
+   "u": "https://www.freundferreteria.com/producto/49428410",
+   "n": "Calibre 28 de 0.32 mm"
+  },
+  {
+   "t": "EPA",
+   "p": 13.75,
+   "u": "https://sv.epaenlinea.com/lamina-galvanizada-lisa-calibre-28-0-24-mm-3x1-yd.html",
+   "n": "Calibre 28 de 0.24 mm"
+  }
+ ],
+ "tornillos-1": [
+  {
+   "t": "Freund",
+   "p": 0.05,
+   "u": "https://www.freundferreteria.com/Productos/Detalle/32977952-c380-4aad-8ed9-78a68970b517?producto=tornillo-l%C3%A1mina-pol%C3%ADn-cabeza-hexagonal-zincado-12-x-1-plg-punta-broca",
+   "n": "#12 × 1″ punta broca. El ciento sale a $3.75"
+  },
+  {
+   "t": "Vidrí",
+   "p": 0.05,
+   "u": "https://www.vidri.com.sv/producto/38713/tornillo-goloso-hexagonal-punta-broca-no12x1-pulg254-mm-con-arandela.html",
+   "n": "#12 × 1″ punta broca con arandela"
+  }
+ ],
+ "sikaflex": [
+  {
+   "t": "Freund",
+   "p": 9.99,
+   "u": "https://www.freundferreteria.com/producto/765660",
+   "n": "Sikaflex 1-A gris. En oferta; normal $10.99"
+  },
+  {
+   "t": "EPA",
+   "p": 11.9,
+   "u": "https://sv.epaenlinea.com/sellador-adhesivo-de-poliuretano-sikaflex-1a-purform-salchicha-600-ml-blanco.html",
+   "n": "Sikaflex 1A blanco"
+  },
+  {
+   "t": "Vidrí",
+   "p": 11.9,
+   "u": "https://www.vidri.com.sv/producto/446743/sellador-adhesivo-poliuretano-sikaflex-415-gris-600-ml.html",
+   "n": "Sikaflex 415 gris"
+  }
+ ],
+ "canal": [
+  {
+   "t": "Didelco",
+   "p": 32.0,
+   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/canaletas-agua-lluvia/",
+   "n": "Colonial, 6 m"
+  },
+  {
+   "t": "EPA",
+   "p": 32.91,
+   "u": "https://sv.epaenlinea.com/canal-pvc-6-m-tipo-colonial.html",
+   "n": "Colonial Amanco, 6 m"
+  },
+  {
+   "t": "Freund",
+   "p": 38.9,
+   "u": "https://www.freundferreteria.com/producto/canoa-pvc-colonial-6-m/3762801",
+   "n": "Colonial Amanco, 6 m"
+  }
+ ],
+ "union": [
+  {
+   "t": "Vidrí",
+   "p": 1.9,
+   "u": "https://www.vidri.com.sv/catalogo/250317/canaletas-y-canales-de-pvc.html",
+   "n": "Para canal colonial Amanco"
+  },
+  {
+   "t": "Didelco",
+   "p": 1.94,
+   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "n": "Para canal colonial"
+  }
+ ],
+ "soportes": [
+  {
+   "t": "Didelco",
+   "p": 1.13,
+   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "n": "Para canal colonial"
+  }
+ ],
+ "tapaderas": [
+  {
+   "t": "Freund",
+   "p": 2.65,
+   "u": "https://www.freundferreteria.com/Productos/Detalle/1eeb2e9a-2c1b-4546-8c9c-e02f61646856?producto=canoa+pvc+colonial+6+mt+",
+   "n": "El par (izquierda y derecha) para canal colonial",
+   "e": "$2.65 el par",
+   "tot": 2.65
+  },
+  {
+   "t": "Didelco",
+   "p": 2.55,
+   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "n": "Para canal colonial"
+  }
+ ],
+ "bajante": [
+  {
+   "t": "Didelco",
+   "p": 6.23,
+   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "n": "Boquilla redonda para canal colonial"
+  }
+ ],
+ "tubo-pvc": [
+  {
+   "t": "Vidrí",
+   "p": 8.95,
+   "u": "https://www.vidri.com.sv/producto/15733/Tubo-pvc-para-drenaje-de-3-pulg.html",
+   "n": "Drenaje, 6 m"
+  },
+  {
+   "t": "Didelco",
+   "p": 8.96,
+   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "n": "Drenaje, 6 m"
+  },
+  {
+   "t": "EPA",
+   "p": 13.9,
+   "u": "https://sv.epaenlinea.com/tubo-pvc-3-plg-x-6-m-80-psi-sdr51-drenaje.html",
+   "n": "80 PSI, 6 m"
+  }
+ ],
+ "curvas-45": [
+  {
+   "t": "Didelco",
+   "p": 2.08,
+   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/"
+  },
+  {
+   "t": "EPA",
+   "p": 2.5,
+   "u": "https://sv.epaenlinea.com/codo-pvc-3-plg-x-45-drenaje.html"
+  },
+  {
+   "t": "Vidrí",
+   "p": 5.5,
+   "u": "https://www.vidri.com.sv/producto/19342/Codo-pvc-a-45%C2%B0-sin-rosca-de-3-pulg.html",
+   "n": "Codo (más grueso que la curva de drenaje)"
+  }
+ ],
+ "pega": [
+  {
+   "t": "Freund",
+   "p": 18.27,
+   "u": "https://www.freundferreteria.com/producto/592608",
+   "n": "Transparente. En oferta; normal $20.30"
+  },
+  {
+   "t": "Vidrí",
+   "p": 19.5,
+   "u": "https://www.vidri.com.sv/producto/77413/Pegamento-para-pvc-de-1-4-gal.html",
+   "n": "Durman, sin color"
+  },
+  {
+   "t": "Freund",
+   "p": 25.9,
+   "u": "https://www.freundferreteria.com/producto/pegamento-pvc-secado-en-humedo-946-ml/519224",
+   "n": "Para pegar en húmedo"
+  }
+ ],
+ "cemento": [
+  {
+   "t": "Almacenes Bou",
+   "p": 7.6,
+   "u": "https://www.almacenesbousa.com/shop/product/c122-4-cemento-gris-progreso-volcan-bolsa-8534",
+   "n": "Progreso Volcán, 93 lb. Solo retiro en sucursal"
+  },
+  {
+   "t": "Vidrí",
+   "p": 8.7,
+   "u": "https://www.vidri.com.sv/producto/445005/cemento-gris-maya-425-kg-uso-general.html",
+   "n": "Holcim Maya de uso general, 42.5 kg"
+  },
+  {
+   "t": "Freund",
+   "p": 9.1,
+   "u": "https://www.freundferreteria.com/producto/cemento-gris-fortaleza-tipo-gu-42-5-kg-93-5-lb-precio-puesto-en-tiendas-san-salvador/741375",
+   "n": "Fortaleza GU, 42.5 kg"
+  }
+ ],
+ "arena": [
+  {
+   "t": "Vidrí",
+   "p": 3.5,
+   "u": "",
+   "n": "Sale a $1.75 por cubeta",
+   "e": "$3.50 el saco de 2 cubetas",
+   "tot": null
+  },
+  {
+   "t": "EPA",
+   "p": 2.15,
+   "u": "https://sv.epaenlinea.com/cubeta-de-arena-rustica-en-saco.html",
+   "n": "Arena rústica, saco de 1 cubeta"
+  },
+  {
+   "t": "Freund",
+   "p": 2.15,
+   "u": "https://www.freundferreteria.com/producto/arena-rustica-en-bolsa-san-salvador/742245",
+   "n": "Arena rústica en bolsa"
+  }
+ ],
+ "grava": [
+  {
+   "t": "Vidrí",
+   "p": 4.1,
+   "u": "https://www.vidri.com.sv/producto/127253/Grava-en-saco-2-cub.html",
+   "n": "Sale a $2.05 por cubeta",
+   "e": "$4.10 el saco de 2 cubetas",
+   "tot": null
+  },
+  {
+   "t": "EPA",
+   "p": 2.4,
+   "u": "https://sv.epaenlinea.com/cubeta-de-grava-1-en-saco.html",
+   "n": "Grava #1, saco de 1 cubeta"
+  },
+  {
+   "t": "Freund",
+   "p": 3.0,
+   "u": "https://www.freundferreteria.com/producto/grava-1-en-bolsa-san-salvador/742253",
+   "n": "Grava #1 en bolsa"
+  }
+ ],
+ "pintura": [
+  {
+   "t": "Vidrí",
+   "p": 16.4,
+   "u": "https://www.vidri.com.sv/producto/162415/anticorrosivo-color-negro-378-l-gal.html",
+   "n": "Corona Clásica, negro mate, base aceite. En oferta; antes $19.30"
+  },
+  {
+   "t": "Didelco",
+   "p": 18.44,
+   "u": "https://didelcoenlinea.com/product-category/pinturas-anticorrosivos-e-impermeabilizantes/",
+   "n": "Celco Gama, galón. Confirmar que haya en negro"
+  },
+  {
+   "t": "Walmart",
+   "p": 24.5,
+   "u": "https://www.walmart.com.sv/pintura-corona-clasica-anticorrosivo-fast-dry-color-negro-1-galon/p",
+   "n": "Corona Fast Dry, negro brillante"
+  }
+ ],
+ "brocha": [
+  {
+   "t": "Walmart",
+   "p": 2.25,
+   "u": "https://www.walmart.com.sv/brocha-hyper-tough-3-mango-de-madera-4/p",
+   "n": "Hyper Tough, mango de madera"
+  },
+  {
+   "t": "Freund",
+   "p": 2.6,
+   "u": "https://www.freundferreteria.com/Productos/Detalle/47bf7b7c-c686-4343-9cbf-f8e974434b32?producto=brocha-estandar-de-cerda-natural-3-plg-con-mango-de-plastico",
+   "n": "Cerda natural, mango plástico"
+  },
+  {
+   "t": "EPA",
+   "p": 3.4,
+   "u": "https://sv.epaenlinea.com/brocha-3-cerdas-combinadas-todo-tipo-de-pinturas.html",
+   "n": "Cerda combinada, mango de madera"
+  }
+ ],
+ "solvente": [
+  {
+   "t": "Almacenes Bou",
+   "p": 2.02,
+   "u": "https://www.almacenesbousa.com/shop/product/s012-0-solvente-mineral-botella-c-e-8548",
+   "n": "Botella con envase. Sin envase vale $1.62. Solo retiro en sucursal"
+  },
+  {
+   "t": "Vidrí",
+   "p": 2.1,
+   "u": "https://www.vidri.com.sv/producto/28566/solvente-mineral-946-ml.html",
+   "n": "946 ml"
+  },
+  {
+   "t": "Freund",
+   "p": 2.55,
+   "u": "https://www.freundferreteria.com/Productos?IdDepartamento=70b713fc-3cf2-4b1f-8a01-dd76614b0037&SeleccionadoDesdeMenu=True&categoria=solventes+reductores",
+   "n": "Duisa, 750 ml con envase"
+  }
+ ],
+ "curva-90": [
+  {
+   "t": "Freund",
+   "p": 1.45,
+   "u": "https://www.freundferreteria.com/Productos/Detalle/45a64227-36c9-4d7e-b98a-259b7d618b57?producto=curva+pvc+3+pulgada+90+grados",
+   "n": "Curva de drenaje Durman"
+  },
+  {
+   "t": "Almacenes Bou",
+   "p": 1.76,
+   "u": "https://www.almacenesbousa.com/shop/product/ap100-0-curva-pvc-3-90-312",
+   "n": "Curva de drenaje"
+  },
+  {
+   "t": "Didelco",
+   "p": 5.15,
+   "u": "https://didelcoenlinea.com/product/codo-pvc-de-3-pulg-90o/",
+   "n": "Codo (más grueso que la curva de drenaje)"
+  }
+ ],
+ "tornillos-5": [
+  {
+   "t": "Freund",
+   "p": 0.37,
+   "u": "https://www.freundferreteria.com/Productos/Detalle/41c8862c-64c0-4067-87b2-a0a697a4ed4f?producto=tornillo+l%C3%A1mina-pol%C3%ADn+cabeza+hexagonal+zincado+3/8-14+x+4+plg+punta+broca",
+   "n": "Ojo: es de 4″, el más largo que hallé en línea. De 5″ no encontré; pregunta en tienda"
+  }
+ ]
+};
+
+/* =====================================================================
    GUARDADO. Todo el avance vive en un solo texto dentro del navegador
    (localStorage), bajo esta clave. Por eso no se borra al recargar.
    ===================================================================== */
@@ -479,21 +912,71 @@ function celdaCantidad(m) {
   return d;
 }
 
+let abierto = null;   // id del material con el apartado «Dónde comprar» abierto
+
+function etiquetaPrecio(o, m) {
+  return o.e || ('$' + o.p.toFixed(2) + ' ' + (UNIDAD_PRECIO[m.id] || 'c/u'));
+}
+
+function panelCompra(m, ops) {
+  const d = el('div', 'compra');
+  d.id = 'p-' + m.id;
+  const ol = el('ol');
+  const n = parseFloat(m.c);
+  ops.forEach((o, i) => {
+    const li = el('li');
+    if (typeof o.u === 'string' && o.u.startsWith('https://')) {
+      const a = el('a', '', 'Link ' + (i + 1));
+      a.href = o.u;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      li.appendChild(a);
+    } else {
+      li.appendChild(el('span', 'sin-link', 'Sin enlace'));
+    }
+    li.appendChild(el('span', 'tienda', o.t));
+    li.appendChild(el('span', 'precio', etiquetaPrecio(o, m)));
+    const total = 'tot' in o ? o.tot : (n > 1 ? n * o.p : null);
+    const partes = [];
+    if (total != null) partes.push(m.c + (m.u ? ' ' + m.u : '') + ' por $' + total.toFixed(2));
+    if (o.n) partes.push(o.n.replace(/\.$/, ''));
+    if (partes.length) li.appendChild(el('span', 'extra', partes.join('. ') + '.'));
+    ol.appendChild(li);
+  });
+  d.appendChild(ol);
+  d.appendChild(el('p', 'compra-pie', 'Precios vistos en línea el ' + PRECIOS_FECHA + '. Pueden cambiar: confirma antes de ir.'));
+  return d;
+}
+
 function fila(m) {
   const cuando = estado.hecho[m.id];
+  const ops = PRECIOS[m.id] || [];
   const li = el('li', 'fila' + (cuando ? ' hecha' : ''));
-  const toque = el('label', 'fila-toque');
-  const txt = el('div', 'txt');
-  txt.appendChild(el('div', 'nombre', m.n));
-  if (m.nota) txt.appendChild(el('div', 'nota', m.nota));
-  if (m.conf) txt.appendChild(el('div', 'conf', m.conf));
-  if (cuando) txt.appendChild(el('div', 'cuando', 'Comprado el ' + fechaCorta.format(new Date(cuando))));
+  const toque = el('div', 'fila-toque');
+  const txt = el(ops.length ? 'button' : 'div', ops.length ? 'txt fila-abre' : 'txt');
+  txt.appendChild(el('span', 'nombre', m.n));
+  if (m.nota) txt.appendChild(el('span', 'nota', m.nota));
+  if (m.conf) txt.appendChild(el('span', 'conf', m.conf));
+  if (cuando) txt.appendChild(el('span', 'cuando', 'Comprado el ' + fechaCorta.format(new Date(cuando))));
+  if (ops.length) {
+    const estaAbierto = abierto === m.id;
+    txt.type = 'button';
+    txt.dataset.abre = m.id;
+    txt.setAttribute('aria-expanded', String(estaAbierto));
+    txt.appendChild(el('span', 'desde', estaAbierto
+      ? 'Ocultar dónde comprar'
+      : 'Desde ' + etiquetaPrecio(ops[0], m) + '. Ver dónde comprar'));
+  }
   const caja = el('input');
   caja.type = 'checkbox';
   caja.checked = !!cuando;
   caja.dataset.id = m.id;
-  toque.append(celdaCantidad(m), txt, caja);
+  caja.setAttribute('aria-label', (cuando ? 'Comprado: ' : 'Marcar como comprado: ') + m.n);
+  const marco = el('label', 'fila-caja');
+  marco.appendChild(caja);
+  toque.append(celdaCantidad(m), txt, marco);
   li.appendChild(toque);
+  if (ops.length && abierto === m.id) li.appendChild(panelCompra(m, ops));
   if (m.quitable) {
     const acc = el('div', 'fila-acc');
     const b = el('button', 'enlace', 'Quitar de la lista');
@@ -646,6 +1129,17 @@ $('#lista').addEventListener('change', ev => {
   const otra = document.querySelector('input[data-id="' + id + '"]');
   if (otra) { otra.focus({preventScroll: true}); antes = null; }
   else avisar((caja.checked ? 'Comprado: ' : 'Falta otra vez: ') + nombreDe(id), true);
+});
+
+// Abrir o cerrar «Dónde comprar» al tocar el nombre de un material
+$('#lista').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-abre]');
+  if (!b) return;
+  const id = b.dataset.abre;
+  abierto = abierto === id ? null : id;
+  pintar();
+  const otro = document.querySelector('[data-abre="' + id + '"]');
+  if (otro) otro.focus({preventScroll: true});
 });
 
 // Quitar algo agregado después

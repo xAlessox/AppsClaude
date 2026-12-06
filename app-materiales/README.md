@@ -51,6 +51,18 @@ ese enlace, la lista funciona solo en el navegador, como se explica arriba.
 - La primera vez que un navegador abre el enlace, lo que ya tenía marcado se
   sube a la base en vez de perderse.
 
+## Dónde comprar
+
+Al tocar el nombre de un material se abre un apartado con hasta 3 opciones de
+compra, de la más barata a la más cara: enlace (Link 1, Link 2, Link 3), tienda,
+precio y el total para la cantidad pedida. La casilla de la derecha es la que
+marca el material como comprado.
+
+Los datos están en `index.html`, en el arreglo `PRECIOS`, y la fecha en que se
+vieron en `PRECIOS_FECHA`. Son precios de lista publicados en línea por Freund,
+Vidrí, EPA, Didelco, Almacenes Bou y Walmart; cambian seguido, así que conviene
+confirmarlos antes de ir.
+
 ## Cómo cambiar la lista
 
 Todo está en `index.html`, cerca del inicio del `<script>`:
