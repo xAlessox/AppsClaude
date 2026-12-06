@@ -118,6 +118,8 @@
   .compra .tienda{font-weight:700}
   .compra .precio{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
   .compra .extra{grid-column:1 / -1;font-size:12.5px;line-height:1.4;color:var(--suave)}
+  .sello{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--linea);color:var(--suave)}
+  .sello.ok{background:var(--verde-suave);color:var(--verde)}
   .compra-pie{font-size:12px;line-height:1.4;color:var(--suave);margin:12px 0 0}
   @media (max-width:359px){ .compra .precio{font-size:14.5px} }
 
@@ -326,6 +328,7 @@ const NO_SE_COMPRA = [];
 /* =====================================================================
    DÓNDE COMPRAR. Hasta 3 opciones por material, de la más barata a la más cara.
    t: tienda   p: precio   u: enlace   n: nota
+   v: 1 si el precio se confirmó abriendo la página de la tienda; 0 si viene del buscador
    e: cómo mostrar el precio cuando no es por unidad   tot: total para la cantidad pedida
    Son precios de lista vistos en línea; cambian, así que la fecha va abajo.
    ===================================================================== */
@@ -336,40 +339,46 @@ const PRECIOS = {
  "tubos": [
   {
    "t": "Didelco",
-   "p": 33.0,
+   "p": 31.19,
    "u": "https://didelcoenlinea.com/product/tubo-estructural-rectangular-galvanizado-4x2-pulg-ch16-1-35mm-x-6-mts/",
+   "v": 1,
    "n": "Galvanizado, 1.35 mm"
   },
   {
    "t": "Almacenes Bou",
    "p": 33.09,
    "u": "https://www.almacenesbousa.com/shop/product/t136-81-tubo-estruct-rectang-galv-4x2-ch-16-1-35-8313?page=62&category=266",
-   "n": "Galvanizado, 1.35 mm"
+   "v": 1,
+   "n": "Galvanizado, 1.35 mm. En San Salvador solo en sucursal Constitución, con 2 en existencia"
   },
   {
    "t": "EPA",
    "p": 37.2,
    "u": "https://sv.epaenlinea.com/tuberia/estructural.html",
-   "n": "Galvanizado, 1.50 mm. Freund y Vidrí lo tienen a $37.25"
+   "v": 0,
+   "n": "Galvanizado, 1.50 mm"
   }
  ],
  "polines": [
   {
-   "t": "EPA",
-   "p": 22.25,
-   "u": "https://sv.epaenlinea.com/polin-c-4x2-c16-1-5mm-galvanizado-6m.html",
+   "t": "Didelco",
+   "p": 20.96,
+   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/polines/page/2/",
+   "v": 1,
    "n": "Galvanizado, 1.50 mm"
   },
   {
    "t": "Freund",
    "p": 22.25,
    "u": "https://www.freundferreteria.com/producto/polin-c-galvanizado-4x2-plg-x-6-m-chapa-16-1-50-mm/10376512",
+   "v": 1,
    "n": "Galvanizado, 1.50 mm"
   },
   {
-   "t": "Didelco",
-   "p": 22.5,
-   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/polines/page/2/",
+   "t": "EPA",
+   "p": 22.25,
+   "u": "https://sv.epaenlinea.com/polin-c-4x2-c16-1-5mm-galvanizado-6m.html",
+   "v": 0,
    "n": "Galvanizado, 1.50 mm"
   }
  ],
@@ -378,39 +387,45 @@ const PRECIOS = {
    "t": "Vidrí",
    "p": 14.75,
    "u": "https://www.vidri.com.sv/producto/130387/tubo-estructural-rectangular-de-2x1-5008-mm-x-2540-mm-chapa-16-1508-mm.html",
+   "v": 0,
    "n": "Tubo estructural 2×1, chapa 16, 6 m"
   },
   {
    "t": "Almacenes Bou",
-   "p": 15.14,
+   "p": 15.55,
    "u": "https://www.almacenesbousa.com/shop/product/t136-66-tubo-estruct-rectang-galv-2x1-ch16-1-35-3076",
-   "n": "Galvanizado, 1.35 mm"
+   "v": 1,
+   "n": "Galvanizado, 1.35 mm. En San Salvador solo en sucursal Constitución"
   },
   {
    "t": "Freund",
-   "p": 16.85,
+   "p": 17.15,
    "u": "https://www.freundferreteria.com/producto/tubo-estructural-rectangular-chapa-16-1-50-mm-50-8-mm-x-25-4-mm-2-in-x-1-in-6-m/10971511",
+   "v": 1,
    "n": "Tubo estructural 2×1, chapa 16, 6 m"
   }
  ],
  "electrodos": [
   {
    "t": "Freund",
-   "p": 0.62,
+   "p": 0.7,
    "u": "https://www.freundferreteria.com/Productos/Detalle/ffb4c652-e422-4feb-bd3d-eb9a06ab325a",
-   "n": "TJWeld 6013 de 3/32, por libra"
+   "v": 1,
+   "n": "TJWeld 6013 de 3/32"
   },
   {
    "t": "Almacenes Bou",
    "p": 0.75,
+   "v": 1,
    "u": "https://www.almacenesbousa.com/shop/product/e013-04-electrodo-hierro-dulce-eca-6013-3-32-lb-8169",
-   "n": "ECA 6013 de 3/32, por libra. Precio de outlet"
+   "n": "6013 de 3/32. Solo hay en Metapán y San Miguel"
   },
   {
    "t": "Didelco",
    "p": 0.91,
    "u": "https://didelcoenlinea.com/product-category/construccion/electrodos/",
-   "n": "Master Weld 6013 de 3/32, por libra"
+   "v": 1,
+   "n": "Master Weld 6013 de 3/32"
   }
  ],
  "laminas": [
@@ -418,18 +433,21 @@ const PRECIOS = {
    "t": "Didelco",
    "p": 7.96,
    "u": "https://didelcoenlinea.com/product/lamina-galvanizada-lisa-milimetrica-28-x-3-yd/",
+   "v": 1,
    "n": "«Milimétrica» #28: es la más delgada"
   },
   {
    "t": "Freund",
-   "p": 11.9,
+   "p": 12.5,
    "u": "https://www.freundferreteria.com/producto/49428410",
+   "v": 1,
    "n": "Calibre 28 de 0.32 mm"
   },
   {
    "t": "EPA",
    "p": 13.75,
    "u": "https://sv.epaenlinea.com/lamina-galvanizada-lisa-calibre-28-0-24-mm-3x1-yd.html",
+   "v": 0,
    "n": "Calibre 28 de 0.24 mm"
   }
  ],
@@ -438,33 +456,54 @@ const PRECIOS = {
    "t": "Freund",
    "p": 0.05,
    "u": "https://www.freundferreteria.com/Productos/Detalle/32977952-c380-4aad-8ed9-78a68970b517?producto=tornillo-l%C3%A1mina-pol%C3%ADn-cabeza-hexagonal-zincado-12-x-1-plg-punta-broca",
-   "n": "#12 × 1″ punta broca. El ciento sale a $3.75"
+   "v": 1,
+   "n": "#12 × 1″ punta broca"
   },
   {
    "t": "Vidrí",
    "p": 0.05,
    "u": "https://www.vidri.com.sv/producto/38713/tornillo-goloso-hexagonal-punta-broca-no12x1-pulg254-mm-con-arandela.html",
+   "v": 0,
    "n": "#12 × 1″ punta broca con arandela"
+  }
+ ],
+ "tornillos-5": [
+  {
+   "t": "Freund",
+   "p": 0.29,
+   "u": "",
+   "v": 0,
+   "n": "«Tramo» galvanizado de techo de 5″ con tuerca y arandela, código 17270009. Confirma que sea la pieza que pide el maestro"
+  },
+  {
+   "t": "Freund",
+   "p": 0.37,
+   "u": "",
+   "v": 0,
+   "n": "Tornillo punta broca de 4″. Ya no aparece en su página: pregunta en tienda"
   }
  ],
  "sikaflex": [
   {
-   "t": "Freund",
-   "p": 9.99,
-   "u": "https://www.freundferreteria.com/producto/765660",
-   "n": "Sikaflex 1-A gris. En oferta; normal $10.99"
-  },
-  {
    "t": "EPA",
    "p": 11.9,
    "u": "https://sv.epaenlinea.com/sellador-adhesivo-de-poliuretano-sikaflex-1a-purform-salchicha-600-ml-blanco.html",
+   "v": 0,
    "n": "Sikaflex 1A blanco"
   },
   {
    "t": "Vidrí",
    "p": 11.9,
    "u": "https://www.vidri.com.sv/producto/446743/sellador-adhesivo-poliuretano-sikaflex-415-gris-600-ml.html",
+   "v": 0,
    "n": "Sikaflex 415 gris"
+  },
+  {
+   "t": "Freund",
+   "p": 11.95,
+   "u": "https://www.freundferreteria.com/producto/765660",
+   "v": 1,
+   "n": "Sikaflex 1-A gris, 600 ml. Ya no está en oferta"
   }
  ],
  "canal": [
@@ -472,18 +511,21 @@ const PRECIOS = {
    "t": "Didelco",
    "p": 32.0,
    "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/canaletas-agua-lluvia/",
+   "v": 0,
    "n": "Colonial, 6 m"
   },
   {
    "t": "EPA",
    "p": 32.91,
    "u": "https://sv.epaenlinea.com/canal-pvc-6-m-tipo-colonial.html",
+   "v": 0,
    "n": "Colonial Amanco, 6 m"
   },
   {
    "t": "Freund",
    "p": 38.9,
    "u": "https://www.freundferreteria.com/producto/canoa-pvc-colonial-6-m/3762801",
+   "v": 1,
    "n": "Colonial Amanco, 6 m"
   }
  ],
@@ -492,12 +534,14 @@ const PRECIOS = {
    "t": "Vidrí",
    "p": 1.9,
    "u": "https://www.vidri.com.sv/catalogo/250317/canaletas-y-canales-de-pvc.html",
+   "v": 0,
    "n": "Para canal colonial Amanco"
   },
   {
    "t": "Didelco",
    "p": 1.94,
    "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "v": 1,
    "n": "Para canal colonial"
   }
  ],
@@ -506,23 +550,26 @@ const PRECIOS = {
    "t": "Didelco",
    "p": 1.13,
    "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "v": 1,
    "n": "Para canal colonial"
   }
  ],
  "tapaderas": [
   {
-   "t": "Freund",
-   "p": 2.65,
-   "u": "https://www.freundferreteria.com/Productos/Detalle/1eeb2e9a-2c1b-4546-8c9c-e02f61646856?producto=canoa+pvc+colonial+6+mt+",
-   "n": "El par (izquierda y derecha) para canal colonial",
-   "e": "$2.65 el par",
-   "tot": 2.65
-  },
-  {
    "t": "Didelco",
    "p": 2.55,
    "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "v": 1,
    "n": "Para canal colonial"
+  },
+  {
+   "t": "Freund",
+   "p": 2.65,
+   "u": "",
+   "v": 0,
+   "n": "El par (izquierda y derecha). Su página ya no muestra la tapa suelta: pregunta en tienda",
+   "e": "$2.65 el par",
+   "tot": 2.65
   }
  ],
  "bajante": [
@@ -530,6 +577,7 @@ const PRECIOS = {
    "t": "Didelco",
    "p": 6.23,
    "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "v": 1,
    "n": "Boquilla redonda para canal colonial"
   }
  ],
@@ -538,18 +586,21 @@ const PRECIOS = {
    "t": "Vidrí",
    "p": 8.95,
    "u": "https://www.vidri.com.sv/producto/15733/Tubo-pvc-para-drenaje-de-3-pulg.html",
+   "v": 0,
    "n": "Drenaje, 6 m"
   },
   {
    "t": "Didelco",
    "p": 8.96,
    "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "v": 1,
    "n": "Drenaje, 6 m"
   },
   {
    "t": "EPA",
    "p": 13.9,
    "u": "https://sv.epaenlinea.com/tubo-pvc-3-plg-x-6-m-80-psi-sdr51-drenaje.html",
+   "v": 0,
    "n": "80 PSI, 6 m"
   }
  ],
@@ -557,80 +608,115 @@ const PRECIOS = {
   {
    "t": "Didelco",
    "p": 2.08,
-   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/"
+   "u": "https://didelcoenlinea.com/product-category/sistema-de-techos/canales-pvc-y-accesorios/page/2/",
+   "v": 1
   },
   {
    "t": "EPA",
    "p": 2.5,
-   "u": "https://sv.epaenlinea.com/codo-pvc-3-plg-x-45-drenaje.html"
+   "u": "https://sv.epaenlinea.com/codo-pvc-3-plg-x-45-drenaje.html",
+   "v": 0
   },
   {
    "t": "Vidrí",
    "p": 5.5,
    "u": "https://www.vidri.com.sv/producto/19342/Codo-pvc-a-45%C2%B0-sin-rosca-de-3-pulg.html",
+   "v": 0,
+   "n": "Codo (más grueso que la curva de drenaje)"
+  }
+ ],
+ "curva-90": [
+  {
+   "t": "Freund",
+   "p": 1.7,
+   "u": "https://www.freundferreteria.com/Productos/Detalle/45a64227-36c9-4d7e-b98a-259b7d618b57?producto=curva+pvc+3+pulgada+90+grados",
+   "v": 1,
+   "n": "Curva de drenaje Durman"
+  },
+  {
+   "t": "Almacenes Bou",
+   "p": 1.76,
+   "u": "https://www.almacenesbousa.com/shop/product/ap100-0-curva-pvc-3-90-312",
+   "v": 1,
+   "n": "Curva de drenaje. En San Salvador, sucursal Constitución"
+  },
+  {
+   "t": "Didelco",
+   "p": 5.15,
+   "u": "https://didelcoenlinea.com/product/codo-pvc-de-3-pulg-90o/",
+   "v": 0,
    "n": "Codo (más grueso que la curva de drenaje)"
   }
  ],
  "pega": [
   {
-   "t": "Freund",
-   "p": 18.27,
-   "u": "https://www.freundferreteria.com/producto/592608",
-   "n": "Transparente. En oferta; normal $20.30"
-  },
-  {
    "t": "Vidrí",
    "p": 19.5,
    "u": "https://www.vidri.com.sv/producto/77413/Pegamento-para-pvc-de-1-4-gal.html",
+   "v": 0,
    "n": "Durman, sin color"
+  },
+  {
+   "t": "Freund",
+   "p": 21.9,
+   "u": "https://www.freundferreteria.com/producto/592608",
+   "v": 1,
+   "n": "Transparente. Ya no está en oferta"
   },
   {
    "t": "Freund",
    "p": 25.9,
    "u": "https://www.freundferreteria.com/producto/pegamento-pvc-secado-en-humedo-946-ml/519224",
+   "v": 1,
    "n": "Para pegar en húmedo"
   }
  ],
  "cemento": [
   {
    "t": "Almacenes Bou",
-   "p": 7.6,
+   "p": 7.94,
+   "v": 1,
    "u": "https://www.almacenesbousa.com/shop/product/c122-4-cemento-gris-progreso-volcan-bolsa-8534",
-   "n": "Progreso Volcán, 93 lb. Solo retiro en sucursal"
+   "n": "Progreso Volcán. Sin existencia en San Salvador: hay en Santa Ana, San Miguel y Sonsonate"
   },
   {
    "t": "Vidrí",
    "p": 8.7,
    "u": "https://www.vidri.com.sv/producto/445005/cemento-gris-maya-425-kg-uso-general.html",
+   "v": 0,
    "n": "Holcim Maya de uso general, 42.5 kg"
   },
   {
    "t": "Freund",
    "p": 9.1,
    "u": "https://www.freundferreteria.com/producto/cemento-gris-fortaleza-tipo-gu-42-5-kg-93-5-lb-precio-puesto-en-tiendas-san-salvador/741375",
+   "v": 1,
    "n": "Fortaleza GU, 42.5 kg"
   }
  ],
  "arena": [
   {
-   "t": "Vidrí",
-   "p": 3.5,
-   "u": "",
-   "n": "Sale a $1.75 por cubeta",
-   "e": "$3.50 el saco de 2 cubetas",
-   "tot": null
-  },
-  {
    "t": "EPA",
    "p": 2.15,
    "u": "https://sv.epaenlinea.com/cubeta-de-arena-rustica-en-saco.html",
+   "v": 0,
    "n": "Arena rústica, saco de 1 cubeta"
   },
   {
    "t": "Freund",
-   "p": 2.15,
+   "p": 2.6,
    "u": "https://www.freundferreteria.com/producto/arena-rustica-en-bolsa-san-salvador/742245",
+   "v": 1,
    "n": "Arena rústica en bolsa"
+  },
+  {
+   "t": "Vidrí",
+   "p": 3.5,
+   "u": "",
+   "v": 0,
+   "n": "Sale a $1.75 por cubeta",
+   "e": "$3.50 el saco de 2 cubetas",
+   "tot": null
   }
  ],
  "grava": [
@@ -638,6 +724,7 @@ const PRECIOS = {
    "t": "Vidrí",
    "p": 4.1,
    "u": "https://www.vidri.com.sv/producto/127253/Grava-en-saco-2-cub.html",
+   "v": 0,
    "n": "Sale a $2.05 por cubeta",
    "e": "$4.10 el saco de 2 cubetas",
    "tot": null
@@ -646,12 +733,14 @@ const PRECIOS = {
    "t": "EPA",
    "p": 2.4,
    "u": "https://sv.epaenlinea.com/cubeta-de-grava-1-en-saco.html",
+   "v": 0,
    "n": "Grava #1, saco de 1 cubeta"
   },
   {
    "t": "Freund",
    "p": 3.0,
    "u": "https://www.freundferreteria.com/producto/grava-1-en-bolsa-san-salvador/742253",
+   "v": 1,
    "n": "Grava #1 en bolsa"
   }
  ],
@@ -660,18 +749,21 @@ const PRECIOS = {
    "t": "Vidrí",
    "p": 16.4,
    "u": "https://www.vidri.com.sv/producto/162415/anticorrosivo-color-negro-378-l-gal.html",
+   "v": 0,
    "n": "Corona Clásica, negro mate, base aceite. En oferta; antes $19.30"
   },
   {
    "t": "Didelco",
    "p": 18.44,
    "u": "https://didelcoenlinea.com/product-category/pinturas-anticorrosivos-e-impermeabilizantes/",
+   "v": 0,
    "n": "Celco Gama, galón. Confirmar que haya en negro"
   },
   {
    "t": "Walmart",
    "p": 24.5,
    "u": "https://www.walmart.com.sv/pintura-corona-clasica-anticorrosivo-fast-dry-color-negro-1-galon/p",
+   "v": 1,
    "n": "Corona Fast Dry, negro brillante"
   }
  ],
@@ -680,73 +772,45 @@ const PRECIOS = {
    "t": "Walmart",
    "p": 2.25,
    "u": "https://www.walmart.com.sv/brocha-hyper-tough-3-mango-de-madera-4/p",
+   "v": 1,
    "n": "Hyper Tough, mango de madera"
   },
   {
    "t": "Freund",
    "p": 2.6,
    "u": "https://www.freundferreteria.com/Productos/Detalle/47bf7b7c-c686-4343-9cbf-f8e974434b32?producto=brocha-estandar-de-cerda-natural-3-plg-con-mango-de-plastico",
+   "v": 1,
    "n": "Cerda natural, mango plástico"
   },
   {
    "t": "EPA",
    "p": 3.4,
    "u": "https://sv.epaenlinea.com/brocha-3-cerdas-combinadas-todo-tipo-de-pinturas.html",
+   "v": 0,
    "n": "Cerda combinada, mango de madera"
   }
  ],
  "solvente": [
   {
-   "t": "Almacenes Bou",
-   "p": 2.02,
-   "u": "https://www.almacenesbousa.com/shop/product/s012-0-solvente-mineral-botella-c-e-8548",
-   "n": "Botella con envase. Sin envase vale $1.62. Solo retiro en sucursal"
-  },
-  {
    "t": "Vidrí",
    "p": 2.1,
    "u": "https://www.vidri.com.sv/producto/28566/solvente-mineral-946-ml.html",
+   "v": 0,
    "n": "946 ml"
   },
   {
    "t": "Freund",
    "p": 2.55,
    "u": "https://www.freundferreteria.com/Productos?IdDepartamento=70b713fc-3cf2-4b1f-8a01-dd76614b0037&SeleccionadoDesdeMenu=True&categoria=solventes+reductores",
+   "v": 0,
    "n": "Duisa, 750 ml con envase"
-  }
- ],
- "curva-90": [
-  {
-   "t": "Freund",
-   "p": 1.45,
-   "u": "https://www.freundferreteria.com/Productos/Detalle/45a64227-36c9-4d7e-b98a-259b7d618b57?producto=curva+pvc+3+pulgada+90+grados",
-   "n": "Curva de drenaje Durman"
   },
   {
    "t": "Almacenes Bou",
-   "p": 1.76,
-   "u": "https://www.almacenesbousa.com/shop/product/ap100-0-curva-pvc-3-90-312",
-   "n": "Curva de drenaje"
-  },
-  {
-   "t": "Didelco",
-   "p": 5.15,
-   "u": "https://didelcoenlinea.com/product/codo-pvc-de-3-pulg-90o/",
-   "n": "Codo (más grueso que la curva de drenaje)"
-  }
- ],
- "tornillos-5": [
-  {
-   "t": "Freund",
-   "p": 0.29,
-   "u": "",
-   "n": "«Tramo» galvanizado de techo de 5″ con tuerca y arandela, código 17270009. Confirma que sea la pieza que pide el maestro"
-  },
-  {
-   "t": "Freund",
-   "p": 0.37,
-   "u": "https://www.freundferreteria.com/Productos/Detalle/41c8862c-64c0-4067-87b2-a0a697a4ed4f?producto=tornillo+l%C3%A1mina-pol%C3%ADn+cabeza+hexagonal+zincado+3/8-14+x+4+plg+punta+broca",
-   "n": "Tornillo punta broca de 4″, el más largo que hallé en línea"
+   "p": 2.71,
+   "v": 1,
+   "u": "https://www.almacenesbousa.com/shop/product/s012-0-solvente-mineral-botella-c-e-8548",
+   "n": "Botella con envase. Solo hay en Santa Ana y Metapán"
   }
  ]
 };
@@ -887,11 +951,14 @@ function panelCompra(m, ops) {
     const partes = [];
     if (total != null) partes.push(m.c + (m.u ? ' ' + m.u : '') + ' por $' + total.toFixed(2));
     if (o.n) partes.push(o.n.replace(/\.$/, ''));
-    if (partes.length) li.appendChild(el('span', 'extra', partes.join('. ') + '.'));
+    const extra = el('span', 'extra');
+    extra.appendChild(el('b', o.v ? 'sello ok' : 'sello', o.v ? 'Confirmado' : 'Sin confirmar'));
+    if (partes.length) extra.appendChild(document.createTextNode(' ' + partes.join('. ') + '.'));
+    li.appendChild(extra);
     ol.appendChild(li);
   });
   d.appendChild(ol);
-  d.appendChild(el('p', 'compra-pie', 'Precios vistos en línea el ' + PRECIOS_FECHA + '. Pueden cambiar: confirma antes de ir.'));
+  d.appendChild(el('p', 'compra-pie', 'Precios del ' + PRECIOS_FECHA + '. «Confirmado»: se abrió ese día la página de la tienda. «Sin confirmar»: no se pudo abrir la página de la tienda y el precio viene del buscador; revísalo antes de ir.'));
   return d;
 }
 
