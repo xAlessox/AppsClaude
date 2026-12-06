@@ -57,7 +57,10 @@
     margin:0 -14px;padding:8px 14px 14px;
     border-bottom:1px solid var(--regla);
   }
-  .estado{font:600 23px/1.15 var(--cond);margin:0 0 9px}
+  .barra-linea{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 9px}
+  .estado{font:600 23px/1.15 var(--cond);margin:0}
+  .nube{font-size:13px;color:var(--gris);white-space:nowrap}
+  .nube.mal{color:var(--oxido);font-weight:600}
 
   .cinta{position:relative;height:32px;border:1.5px solid var(--tinta);border-radius:2px;--p:0%}
   .cinta-capa{position:absolute;inset:0;background:var(--papel);color:var(--gris)}
@@ -210,7 +213,10 @@
   <h1>Lista de materiales</h1>
 
   <div class="barra">
-    <p class="estado" id="estado" aria-live="polite"></p>
+    <div class="barra-linea">
+      <p class="estado" id="estado" aria-live="polite"></p>
+      <span class="nube" id="nube" role="status" hidden></span>
+    </div>
     <div class="cinta" id="cinta" aria-hidden="true"></div>
   </div>
 
@@ -268,8 +274,8 @@
       <label for="manualUrl">Copia este enlace y envíalo:</label>
       <input id="manualUrl" readonly>
     </div>
-    <p>Lo que marcas se guarda en este navegador y sigue ahí al recargar. Para verlo en otro teléfono, usa «Enviar mi avance» y abre el enlace allá.</p>
-    <p>En iPhone conviene agregarla a la pantalla de inicio: Safari borra lo guardado de las páginas que pasan una semana sin abrirse.</p>
+    <p id="dondeGuarda">Lo que marcas se guarda en este navegador y sigue ahí al recargar. Para verlo en otro teléfono, usa «Enviar mi avance» y abre el enlace allá.</p>
+    <p id="notaIphone">En iPhone conviene agregarla a la pantalla de inicio: Safari borra lo guardado de las páginas que pasan una semana sin abrirse.</p>
 
     <h2>Apuntes de la hoja</h2>
     <ul>
@@ -407,7 +413,8 @@ function limpiar(o) {
     for (const x of o.extra.slice(0, 80)) {
       if (!x || !idOk(x.id) || !x.id.startsWith('x-') || conocidos.has(x.id)) continue;
       if (typeof x.n !== 'string' || !x.n.trim()) continue;
-      e.extra.push({id: x.id, n: x.n.trim().slice(0, 80), c: typeof x.c === 'string' ? x.c.trim().slice(0, 24) : ''});
+      e.extra.push({id: x.id, n: x.n.trim().slice(0, 80), c: typeof x.c === 'string' ? x.c.trim().slice(0, 24) : '',
+        t: typeof x.t === 'number' && Number.isFinite(x.t) && x.t > 0 ? x.t : e.extra.length + 1});
       conocidos.add(x.id);
     }
   }
@@ -439,6 +446,7 @@ function guardar() {
     guardaBien = false;
   }
   $('#sinGuardar').hidden = guardaBien;
+  subirCambios();
 }
 
 let estado = cargar();
@@ -685,6 +693,7 @@ $('#agregar').addEventListener('submit', ev => {
     id: 'x-' + Date.now().toString(36),
     n: nombre.slice(0, 80),
     c: $('#nuevoCant').value.trim().slice(0, 24),
+    t: Date.now(),
   });
   guardar();
   pintar();
@@ -726,6 +735,7 @@ function deTexto64(s) {
   return new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0)));
 }
 function enlaceDeAvance() {
+  if (nube) return location.origin + location.pathname + '#lista=' + nube.id;
   const copia = {hecho: estado.hecho, extra: estado.extra, rescatado: estado.rescatado};
   return location.origin + location.pathname + '#avance=' + aTexto64(JSON.stringify(copia));
 }
@@ -790,18 +800,219 @@ $('#importarNo').addEventListener('click', () => {
   quitarHash();
 });
 
+/* =====================================================================
+   GUARDADO EN LA NUBE (solo si la lista se abre con su enlace privado)
+   El enlace termina en #lista=CÓDIGO. Con él, además de guardar en el
+   navegador, cada cambio se manda a una base de datos de Firebase, y todos
+   los que abran ese mismo enlace ven y marcan lo mismo.
+   En la base queda así:   listas/CÓDIGO/marcas/<id>      = fecha de compra
+                           listas/CÓDIGO/extras/<id>      = {n, c, t}
+                           listas/CÓDIGO/rescatados/<id>  = 1
+   El CÓDIGO es la llave: no se escribe en este archivo ni en el repositorio.
+   ===================================================================== */
+const BASE = 'https://lista-materiales-90d1a-default-rtdb.firebaseio.com';
+const CLAVE_NUBE = 'materiales-nube-v1';
+const COLECCIONES = ['marcas', 'extras', 'rescatados'];
+let nube = null;               // {id, unido, cola}; null = solo en este navegador
+let ultimo = null;             // lo que ya está en la nube o en la cola de envío
+let remoto = null;             // copia de lo que hay en la nube
+let conexion = 'conectando';   // conectando | ok | sin | rechazo
+let subiendo = false;
+
+/* El estado del navegador, con la forma que tiene en la base. */
+function formaNube(e) {
+  const o = {marcas: {}, extras: {}, rescatados: {}};
+  for (const id of Object.keys(e.hecho)) o.marcas[id] = e.hecho[id];
+  for (const x of e.extra) o.extras[x.id] = {n: x.n, c: x.c || '', t: x.t};
+  for (const id of e.rescatado) o.rescatados[id] = 1;
+  return o;
+}
+
+/* Lo que llega de la base, con la forma del navegador (y revisado por limpiar). */
+function deNube(r) {
+  const obj = x => (x && typeof x === 'object' ? x : {});
+  r = obj(r);
+  const ex = obj(r.extras);
+  return limpiar({
+    hecho: obj(r.marcas),
+    extra: Object.keys(ex).filter(id => ex[id] && typeof ex[id] === 'object')
+      .map(id => ({id, n: ex[id].n, c: ex[id].c, t: ex[id].t}))
+      .sort((a, b) => ((a.t || 0) - (b.t || 0)) || (a.id < b.id ? -1 : 1)),
+    rescatado: Object.keys(obj(r.rescatados)),
+    filtro: estado.filtro,
+  });
+}
+
+/* Pone (o borra, si dato es null) un valor dentro de un objeto siguiendo una ruta a/b/c. */
+function ponerEn(objeto, ruta, dato) {
+  const partes = ruta.split('/').filter(Boolean);
+  if (partes.some(p => p === '__proto__' || p === 'constructor' || p === 'prototype')) return objeto;
+  if (!partes.length) return dato && typeof dato === 'object' ? dato : {};
+  let o = objeto;
+  for (let i = 0; i < partes.length - 1; i++) {
+    if (!o[partes[i]] || typeof o[partes[i]] !== 'object') o[partes[i]] = {};
+    o = o[partes[i]];
+  }
+  const k = partes[partes.length - 1];
+  if (dato === null || dato === undefined) delete o[k]; else o[k] = dato;
+  return objeto;
+}
+
+function guardarNube() {
+  try { localStorage.setItem(CLAVE_NUBE, JSON.stringify(nube)); } catch (err) { /* sigue en memoria */ }
+}
+
+function pintarNube() {
+  const n = $('#nube');
+  if (!nube) { n.hidden = true; return; }
+  const porSubir = Object.keys(nube.cola).length;
+  n.hidden = false;
+  n.className = 'nube' + (conexion === 'rechazo' ? ' mal' : '');
+  n.textContent =
+    conexion === 'rechazo' ? 'La base no dejó guardar'
+    : porSubir && conexion === 'sin' ? 'Sin conexión: ' + porSubir + ' por subir'
+    : porSubir ? 'Guardando…'
+    : conexion === 'ok' ? 'Guardado en la nube'
+    : conexion === 'sin' ? 'Sin conexión'
+    : 'Conectando…';
+}
+
+/* Compara con lo último enviado y pone en la cola solo lo que cambió. */
+function subirCambios() {
+  if (!nube || !ultimo) return;
+  const ahora = formaNube(estado);
+  for (const col of COLECCIONES) {
+    const ids = new Set(Object.keys(ultimo[col]).concat(Object.keys(ahora[col])));
+    for (const id of ids) {
+      const antes = JSON.stringify(ultimo[col][id]);
+      const despues = JSON.stringify(ahora[col][id]);
+      if (antes !== despues) nube.cola[col + '/' + id] = despues === undefined ? null : ahora[col][id];
+    }
+  }
+  ultimo = ahora;
+  guardarNube();
+  pintarNube();
+  vaciarCola();
+}
+
+/* Manda la cola a la base, un cambio a la vez. Si falla, se queda en la cola para después. */
+async function vaciarCola() {
+  if (!nube || subiendo) return;
+  subiendo = true;
+  try {
+    for (;;) {
+      const ruta = Object.keys(nube.cola)[0];
+      if (ruta === undefined) break;
+      const valor = nube.cola[ruta];
+      const r = await fetch(BASE + '/listas/' + nube.id + '/' + ruta + '.json', valor === null
+        ? {method: 'DELETE'}
+        : {method: 'PUT', body: JSON.stringify(valor)});
+      if (r.status === 401 || r.status === 403) { conexion = 'rechazo'; break; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (JSON.stringify(nube.cola[ruta]) === JSON.stringify(valor)) delete nube.cola[ruta];
+      guardarNube();
+      if (conexion !== 'ok') conexion = 'ok';
+    }
+  } catch (err) {
+    conexion = 'sin';
+  }
+  subiendo = false;
+  pintarNube();
+}
+
+/* La nube manda: se toma lo que hay allá, más lo de aquí que todavía no se ha subido. */
+function aplicarRemoto() {
+  const copia = JSON.parse(JSON.stringify(remoto || {}));
+  for (const ruta of Object.keys(nube.cola)) ponerEn(copia, ruta, nube.cola[ruta]);
+  estado = deNube(copia);
+  ultimo = formaNube(estado);
+  try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (err) { /* sigue en memoria */ }
+  pintar();
+  pintarNube();
+}
+
+/* Se queda escuchando la base: cada cambio de cualquier teléfono llega aquí solo. */
+function escuchar() {
+  let es;
+  try {
+    es = new EventSource(BASE + '/listas/' + nube.id + '.json');
+  } catch (err) {
+    conexion = 'sin'; pintarNube(); return;
+  }
+  const recibir = esParche => ev => {
+    let m;
+    try { m = JSON.parse(ev.data); } catch (err) { return; }
+    if (!m || typeof m.path !== 'string') return;
+    if (remoto === null) remoto = {};
+    if (esParche && m.data && typeof m.data === 'object') {
+      for (const k of Object.keys(m.data)) remoto = ponerEn(remoto, m.path + '/' + k, m.data[k]);
+    } else {
+      remoto = ponerEn(remoto, m.path, m.data);
+    }
+    if (conexion !== 'rechazo') conexion = 'ok';
+    aplicarRemoto();
+    vaciarCola();
+  };
+  es.addEventListener('put', recibir(false));
+  es.addEventListener('patch', recibir(true));
+  const rechazo = () => { conexion = 'rechazo'; pintarNube(); };
+  es.addEventListener('cancel', rechazo);
+  es.addEventListener('auth_revoked', rechazo);
+  es.onerror = () => {
+    if (conexion !== 'rechazo') conexion = 'sin';
+    pintarNube();
+    if (es.readyState === 2) setTimeout(escuchar, 15000);   // se cerró del todo: reintenta
+  };
+}
+
+function iniciarNube() {
+  const idBien = x => typeof x === 'string' && /^[a-z0-9]{20,40}$/.test(x);
+  let guardada = null;
+  try { guardada = JSON.parse(localStorage.getItem(CLAVE_NUBE) || 'null'); } catch (err) { /* nada guardado */ }
+  if (guardada && idBien(guardada.id)) {
+    nube = {id: guardada.id, unido: guardada.unido === true, cola: {}};
+    const cola = guardada.cola && typeof guardada.cola === 'object' ? guardada.cola : {};
+    for (const ruta of Object.keys(cola)) {
+      if (/^(marcas|extras|rescatados)\/[a-z0-9-]{1,32}$/.test(ruta)) nube.cola[ruta] = cola[ruta];
+    }
+  }
+  const m = /^#lista=([a-z0-9]{20,40})$/.exec(location.hash);
+  if (m && (!nube || nube.id !== m[1])) nube = {id: m[1], unido: false, cola: {}};
+  if (!nube) return;
+
+  $('#enviar').textContent = 'Compartir la lista';
+  $('#dondeGuarda').textContent = 'Lo que marcas se guarda en la nube. Quien abra tu enlace privado ve y marca lo mismo, así que compártelo solo con quien deba marcar.';
+  $('#notaIphone').hidden = true;
+
+  if (nube.unido) {
+    ultimo = formaNube(estado);
+  } else {
+    // Primera vez en este navegador: lo que ya estaba marcado aquí se sube, no se pierde.
+    ultimo = {marcas: {}, extras: {}, rescatados: {}};
+    nube.unido = true;
+    subirCambios();
+  }
+  guardarNube();
+  pintarNube();
+  escuchar();
+  vaciarCola();
+  setInterval(() => { if (Object.keys(nube.cola).length) vaciarCola(); }, 15000);
+  window.addEventListener('online', vaciarCola);
+}
+
 /* Si la lista está abierta en dos pestañas, que las dos muestren lo mismo. */
 window.addEventListener('storage', ev => {
-  if (ev.key === CLAVE) { estado = cargar(); pintar(); }
+  if (ev.key === CLAVE) { estado = cargar(); if (nube) ultimo = formaNube(estado); pintar(); }
 });
 window.addEventListener('pageshow', ev => {
-  if (ev.persisted) { estado = cargar(); pintar(); }
+  if (ev.persisted) { estado = cargar(); if (nube) ultimo = formaNube(estado); pintar(); }
 });
 
 /* Arranque */
 guardar();          // también comprueba que el navegador deje guardar
 pintar();
 revisarEnlace();
+iniciarNube();
 })();
 </script>
 </body>

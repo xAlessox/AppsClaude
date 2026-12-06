@@ -35,6 +35,22 @@ en cuenta:
 No hay servidor ni cuenta: nada de lo que marcas sale del teléfono, salvo el
 enlace que tú decidas enviar.
 
+## Guardado en la nube (enlace privado)
+
+Si la lista se abre con su enlace privado (termina en `#lista=CÓDIGO`), cada
+marca se guarda además en una base de datos de Firebase (Realtime Database) y
+se ve igual en cualquier navegador o teléfono que abra ese mismo enlace. Sin
+ese enlace, la lista funciona solo en el navegador, como se explica arriba.
+
+- El código es la llave: quien lo tenga puede ver y marcar. No está escrito en
+  este repositorio.
+- Las reglas de la base solo abren la ruta `listas/CÓDIGO`; todo lo demás queda
+  cerrado.
+- Sin señal, la marca se guarda en el teléfono y se sube sola al volver la
+  conexión. El indicador de arriba dice si ya quedó guardada.
+- La primera vez que un navegador abre el enlace, lo que ya tenía marcado se
+  sube a la base en vez de perderse.
+
 ## Cómo cambiar la lista
 
 Todo está en `index.html`, cerca del inicio del `<script>`:
